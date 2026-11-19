@@ -7,6 +7,14 @@ M.apps = {
     --run = "hyprland-run",
     volume_manager = "pulsemixer",
     screenshot = "grim -g \"$(slurp)\" -t png - | swappy -f -",
+    media = {
+        play_pause = "playerctl play-pause",
+        next = "playerctl next",
+        previous = "playerctl previous",
+        mute_toggle = "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        fast_forward = "playerctl position 10+",
+        rewind = "playerctl position 10-",
+    }
 }
 
 M.monitors = {
