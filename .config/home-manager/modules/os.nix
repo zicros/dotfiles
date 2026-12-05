@@ -1,5 +1,8 @@
 { config, lib, pkgs, ... }:
-let cfg = config.rz.base.os;
+let
+  cfg = config.rz.base.os;
+  renderPackageList = name: packages:
+    "${name} = [\n${lib.concatMapStringsSep "\n" (pkg: "    ${builtins.toJSON pkg},") packages}\n]";
 in
 {
   options.rz.base.os = with lib; {
@@ -9,6 +12,24 @@ in
       type = types.nullOr types.str;
       description = ''
         Path to a file containing packages to install. Each line represent a new package.
+      '';
+    };
+    packages = mkOption {
+      default = {};
+      type = types.attrsOf (types.submodule {
+        options = {
+          packages = mkOption {
+            type = types.listOf types.str;
+            default = [];
+          };
+          aur_packages = mkOption {
+            type = types.listOf types.str;
+            default = [];
+          };
+        };
+      });
+      description = ''
+        Packages to install, grouped by distribution
       '';
     };
   };
@@ -22,13 +43,27 @@ in
         };
       }
 
-      (lib.mkIf (cfg.packages_path != null) {
-        home.file.".local/lib/os/setup.d/05-install-packages.sh.env" = {
-          text = ''
-            PACKAGES_PATH="${cfg.packages_path}"
-          '';
-        };
-      })
+      (lib.mkIf (
+        cfg.packages_path != null
+        && lib.any (packages: packages != []) (builtins.attrValues cfg.packages)
+        ) {
+          home.file."os-package-list" = {
+            target = cfg.packages_path;
+            # Given a dictionary of { distro: { packages: [], aur_packages: [] } },
+            # generate the toml string.
+            text = lib.concatStringsSep "\n\n" (
+              lib.mapAttrsToList (name: distro:
+                lib.concatStringsSep "\n" (
+                  [ "[${name}]" (renderPackageList "packages" distro.packages) ]
+                  ++ lib.optional (name == "arch" && distro.aur_packages != [])
+                    (renderPackageList "aur_packages" distro.aur_packages)
+                )
+              ) cfg.packages
+            );
+          };
+        })
     ]
   );
 }
+
+# vim:ts=2:sw=2:expandtab:
