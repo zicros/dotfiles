@@ -10,7 +10,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rzneovim = {
-        url = "git+ssh://git@github.com/zicros/nvim";
+        url = "git+https://github.com/zicros/nvim";
         flake = false;
     };
   };
