@@ -29,6 +29,11 @@ if [ -d "$HOME/.local/bin" ] ; then
     add_to_path "$HOME/.local/bin"
 fi
 
+# We may have installed packages using nix
+if [ -d "$HOME/.nix-profile/bin" ] ; then
+    add_to_path "$HOME/.nix-profile/bin"
+fi
+
 # Export variables that we want to carry forward to UX
 export EDITOR=$(which nvim)
 export LANG=en_US.UTF-8
