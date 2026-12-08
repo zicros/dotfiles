@@ -1,7 +1,4 @@
 # oh-my-zsh, while nice, sets too much default stuff for me. So implement the bare minimum.
-export EDITOR=/usr/bin/nvim
-export LANG=en_US.UTF-8
-
 SCRIPT_ROOT=${0%/*}
 
 # Only add to path if it's not in the path already.
@@ -31,6 +28,10 @@ fi
 if [ -d "$HOME/.local/bin" ] ; then
     add_to_path "$HOME/.local/bin"
 fi
+
+# Export variables that we want to carry forward to UX
+export EDITOR=$(which nvim)
+export LANG=en_US.UTF-8
 
 # Wayland
 if [ -z "$WAYLAND_DISPLAY" ] && [ -n "$XDG_VTNR" ] && [ "$XDG_VTNR" -eq 1 ] ; then
